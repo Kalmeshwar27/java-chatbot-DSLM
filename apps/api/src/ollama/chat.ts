@@ -1,14 +1,19 @@
-const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
-const CHAT_MODEL = 'qwen3:1.7b';
+function stripThinkTags(text: string): string {
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
 
 export async function askOllama(prompt: string): Promise<string> {
-  const response = await fetch(`${OLLAMA_BASE_URL}/api/generate`, {
+  const baseUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
+  const model = process.env.OLLAMA_CHAT_MODEL || 'qwen3:1.7b';
+
+  const response = await fetch(`${baseUrl}/api/generate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: CHAT_MODEL,
+      model,
       prompt,
       stream: false,
+      think: false,
     }),
   });
 
@@ -17,5 +22,5 @@ export async function askOllama(prompt: string): Promise<string> {
   }
 
   const data = await response.json();
-  return data.response as string;
+  return stripThinkTags((data.response as string) ?? '');
 }

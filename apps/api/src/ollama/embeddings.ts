@@ -1,12 +1,12 @@
-const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
-const EMBEDDING_MODEL = 'nomic-embed-text';
-
 export async function embedText(text: string): Promise<number[]> {
-  const response = await fetch(`${OLLAMA_BASE_URL}/api/embeddings`, {
+  const baseUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
+  const model = process.env.OLLAMA_EMBEDDING_MODEL || 'nomic-embed-text';
+
+  const response = await fetch(`${baseUrl}/api/embeddings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: EMBEDDING_MODEL,
+      model,
       prompt: text,
     }),
   });
